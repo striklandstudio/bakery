@@ -91,7 +91,7 @@ export default function Order() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="input"
+                className="input w-full"
                 placeholder="First Last"
               />
             </Field>
@@ -101,7 +101,7 @@ export default function Order() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="input"
+                className="input w-full"
                 placeholder="you@example.com"
               />
             </Field>
@@ -110,7 +110,7 @@ export default function Order() {
                 type="date"
                 value={pickupDay}
                 onChange={(e) => setPickupDay(e.target.value)}
-                className="input"
+                className="input w-full"
               />
             </Field>
           </div>
@@ -120,7 +120,7 @@ export default function Order() {
             {orderableItems.map((it) => (
               <li
                 key={it.id}
-                className="flex items-center justify-between gap-4 py-3"
+                className="grid grid-cols-[1fr_6rem] items-center gap-4 py-3"
               >
                 <div className="min-w-0">
                   <p className="font-medium text-ink">{it.name}</p>
@@ -132,8 +132,9 @@ export default function Order() {
                   max="20"
                   value={quantities[it.id] || ""}
                   onChange={(e) => updateQty(it.id, e.target.value)}
-                  className="input w-20 text-center"
+                  className="qty-input"
                   placeholder="0"
+                  aria-label={`Quantity of ${it.name}`}
                 />
               </li>
             ))}
@@ -144,7 +145,7 @@ export default function Order() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              className="input"
+              className="input w-full"
               placeholder="Slice the bread, allergies, etc."
             />
           </Field>
@@ -169,8 +170,8 @@ export default function Order() {
       </div>
 
       <style>{`
-        .input {
-          width: 100%;
+        .input,
+        .qty-input {
           border-radius: 0.25rem;
           border: 1px solid rgb(243 232 212);
           background-color: #fbf6ec;
@@ -180,9 +181,15 @@ export default function Order() {
           outline: none;
           transition: border-color .15s, box-shadow .15s;
         }
-        .input:focus {
+        .input:focus,
+        .qty-input:focus {
           border-color: #b04a2a;
           box-shadow: 0 0 0 3px rgba(176,74,42,0.15);
+        }
+        .qty-input {
+          width: 100%;
+          text-align: center;
+          font-variant-numeric: tabular-nums;
         }
       `}</style>
     </section>

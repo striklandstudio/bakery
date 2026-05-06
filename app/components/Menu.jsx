@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 // Two menu boards, AM Bake / PM Bake, in the Mindy's-style split.
 // Edit prices, add or remove items, or rename categories freely.
 const amBake = {
@@ -50,6 +52,13 @@ const pmBake = {
 };
 
 export default function Menu() {
+  // Pair sections by index so each grid row holds one AM section + one PM section.
+  const maxRows = Math.max(amBake.sections.length, pmBake.sections.length);
+  const sectionRows = Array.from({ length: maxRows }, (_, i) => ({
+    am: amBake.sections[i],
+    pm: pmBake.sections[i],
+  }));
+
   return (
     <section id="menu" className="border-b border-bone-100 bg-bone-50 py-24">
       <div className="mx-auto max-w-6xl px-6">
@@ -67,49 +76,73 @@ export default function Menu() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-16 lg:grid-cols-2">
-          <MenuBoard board={amBake} />
-          <MenuBoard board={pmBake} />
+        {/* Mobile: stacked boards (so sections don't interleave confusingly) */}
+        <div className="mt-12 space-y-16 lg:hidden">
+          <BoardStacked board={amBake} />
+          <BoardStacked board={pmBake} />
+        </div>
+
+        {/* Desktop: paired grid — each row holds AM + PM section so headers align */}
+        <div className="mt-12 hidden lg:grid lg:grid-cols-2 lg:gap-x-16">
+          <BoardHeader label={amBake.label} hours={amBake.hours} />
+          <BoardHeader label={pmBake.label} hours={pmBake.hours} />
+          {sectionRows.map((row, i) => (
+            <Fragment key={i}>
+              {row.am ? <Section section={row.am} /> : <div />}
+              {row.pm ? <Section section={row.pm} /> : <div />}
+            </Fragment>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function MenuBoard({ board }) {
+function BoardHeader({ label, hours }) {
+  return (
+    <div className="mb-6 flex items-baseline justify-between border-b-2 border-ink pb-3">
+      <h3 className="font-display text-3xl tracking-tight text-ink">{label}</h3>
+      <span className="text-xs uppercase tracking-widest text-ink-soft">
+        {hours}
+      </span>
+    </div>
+  );
+}
+
+function Section({ section }) {
+  return (
+    <div className="pb-2 pt-2">
+      <h4 className="font-display text-lg italic text-ember">
+        {section.title}
+      </h4>
+      <ul className="mt-3 divide-y divide-bone-100">
+        {section.items.map((item) => (
+          <li
+            key={item.name}
+            className="flex items-baseline justify-between gap-4 py-3"
+          >
+            <div className="min-w-0">
+              <p className="font-medium text-ink">{item.name}</p>
+              <p className="text-sm text-ink-soft">{item.note}</p>
+            </div>
+            <span className="whitespace-nowrap font-display text-lg text-ink">
+              {item.price}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Mobile-only renderer: full board with header + all its sections in source order.
+function BoardStacked({ board }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between border-b-2 border-ink pb-3">
-        <h3 className="font-display text-3xl tracking-tight text-ink">
-          {board.label}
-        </h3>
-        <span className="text-xs uppercase tracking-widest text-ink-soft">
-          {board.hours}
-        </span>
-      </div>
-      <div className="space-y-10 pt-6">
+      <BoardHeader label={board.label} hours={board.hours} />
+      <div className="space-y-10">
         {board.sections.map((section) => (
-          <div key={section.title}>
-            <h4 className="font-display text-lg italic text-ember">
-              {section.title}
-            </h4>
-            <ul className="mt-3 divide-y divide-bone-100">
-              {section.items.map((item) => (
-                <li
-                  key={item.name}
-                  className="flex items-baseline justify-between gap-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-ink">{item.name}</p>
-                    <p className="text-sm text-ink-soft">{item.note}</p>
-                  </div>
-                  <span className="whitespace-nowrap font-display text-lg text-ink">
-                    {item.price}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Section key={section.title} section={section} />
         ))}
       </div>
     </div>

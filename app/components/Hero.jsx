@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function Hero() {
   return (
     <section className="border-b border-bone-100">
@@ -35,43 +37,46 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right: stacked editorial cards / photo placeholders */}
+        {/* Right: stacked editorial photo grid */}
         <div className="lg:col-span-5">
           <div className="grid grid-cols-2 gap-4">
-            <div className="aspect-[3/4] overflow-hidden rounded-sm bg-gradient-to-br from-bone-100 via-bone-200 to-amber-300">
-              <div className="flex h-full items-end p-4">
-                <p className="font-display text-sm tracking-wide text-ink/80">
-                  Naturally leavened
-                </p>
-              </div>
+            <PhotoTile
+              src="/images/sour-dough-leavened.jpg"
+              label="Naturally leavened"
+            />
+            <div className="mt-12">
+              <PhotoTile src="/images/bagel.jpg" label="Hand-rolled bagels" />
             </div>
-            <div className="mt-12 aspect-[3/4] overflow-hidden rounded-sm bg-gradient-to-br from-amber-200 via-orange-300 to-ember">
-              <div className="flex h-full items-end p-4">
-                <p className="font-display text-sm tracking-wide text-bone-50">
-                  Hand-rolled bagels
-                </p>
-              </div>
+            <div className="-mt-6">
+              <PhotoTile src="/images/wood-fire.jpg" label="Wood-fired ovens" />
             </div>
-            <div className="-mt-6 aspect-[3/4] overflow-hidden rounded-sm bg-gradient-to-br from-stone-200 via-stone-300 to-stone-500">
-              <div className="flex h-full items-end p-4">
-                <p className="font-display text-sm tracking-wide text-bone-50">
-                  Wood-fired ovens
-                </p>
-              </div>
-            </div>
-            <div className="aspect-[3/4] overflow-hidden rounded-sm bg-gradient-to-br from-rose-200 via-amber-300 to-ember-dark">
-              <div className="flex h-full items-end p-4">
-                <p className="font-display text-sm tracking-wide text-bone-50">
-                  Hot chocolate, daily
-                </p>
-              </div>
-            </div>
+            <PhotoTile
+              src="/images/hot-chocolate.jpg"
+              label="Hot chocolate, daily"
+            />
           </div>
-          <p className="mt-4 text-xs uppercase tracking-widest text-ink-soft/70">
-            (Swap these tiles with real photos in <code>Hero.jsx</code>)
-          </p>
         </div>
       </div>
     </section>
+  );
+}
+
+function PhotoTile({ src, label }) {
+  return (
+    <figure className="relative aspect-[3/4] overflow-hidden rounded-sm bg-bone-100">
+      <Image
+        src={src}
+        alt={label}
+        fill
+        className="object-cover"
+        sizes="(max-width: 1024px) 50vw, 220px"
+        priority
+      />
+      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4">
+        <p className="font-display text-sm tracking-wide text-bone-50">
+          {label}
+        </p>
+      </figcaption>
+    </figure>
   );
 }
